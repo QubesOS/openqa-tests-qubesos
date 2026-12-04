@@ -2,11 +2,26 @@
 
 rm -f nose2-junit.xml
 cmd_prefix=
+test_runner=${SYSTEM_TESTS_RUNNER:-nose2}
 if [[ "$1" = "qubes.tests."* ]]; then
     sudo systemctl stop qubesd
     cmd_prefix="sudo -E"
+    # TODO: always use pytest for qubes.tests once R4.3 is EOL
+    # (QubesOS/qubes-issues#9898)
+    # R4.0 to R4.3 keep nose2, later releases (including devel) use pytest
+    if [[ -z "$SYSTEM_TESTS_RUNNER" ]]; then
+        case "$(. /etc/os-release && echo "$VERSION_ID")" in
+            4.[0-3]) ;;
+            *) test_runner=pytest ;;
+        esac
+    fi
 fi
-$cmd_prefix script -e -c "nose2 -v --plugin nose2.plugins.loader.loadtests --plugin nose2.plugins.junitxml -X $*" tests-$1.log
+if [[ "$test_runner" = pytest ]]; then
+    runner="env PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -v -s -p no:cacheprovider --continue-on-collection-errors --tb=short -o junit_family=xunit1 -o junit_logging=log -o junit_log_passing_tests=False --junitxml=nose2-junit.xml --pyargs $*"
+else
+    runner="nose2 -v --plugin nose2.plugins.loader.loadtests --plugin nose2.plugins.junitxml -X $*"
+fi
+$cmd_prefix script -e -c "$runner" tests-$1.log
 retval=$?
 sudo systemctl start qubesd
 iconv -f utf8 -t ascii//translit nose2-junit.xml > nose2-junit-tmp.xml

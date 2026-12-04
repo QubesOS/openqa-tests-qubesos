@@ -31,6 +31,7 @@ sub run {
 
     assert_script_run("sudo cat /root/extra-files/convert_junit.py >convert_junit.py");
     assert_script_run("sudo cat /root/extra-files/split_logs.py >split_logs.py");
+    assert_script_run("sudo cat /root/extra-files/run-tests >run-tests && chmod +x run-tests");
     if (check_var("VERSION", "4.0")) {
         # until https://github.com/nose-devs/nose2/pull/412 gets merged
         assert_script_run("sudo patch /usr/lib/python3*/site-packages/nose2/plugins/junitxml.py /root/extra-files/nose2-junit-xml-log-skip-reason.patch");
@@ -51,7 +52,7 @@ sub run {
         assert_script_run("export QUBES_TEST_TEMPLATES='" . get_var('TEST_TEMPLATES') . "'");
     }
 
-    foreach ('QUBES_TEST_EXTRA_INCLUDE', 'QUBES_TEST_EXTRA_EXCLUDE', 'QUBES_TEST_MGMT_TPL') {
+    foreach ('QUBES_TEST_EXTRA_INCLUDE', 'QUBES_TEST_EXTRA_EXCLUDE', 'QUBES_TEST_MGMT_TPL', 'SYSTEM_TESTS_RUNNER') {
         if (get_var($_)) {
             assert_script_run("export $_='" . get_var($_) . "'");
         }
@@ -69,32 +70,13 @@ sub run {
         assert_script_run('sudo systemctl restart libvirtd');
     }
 
-    my $testfunc = <<ENDFUNC;
-testfunc() {
-    rm -f nose2-junit.xml
-    cmd_prefix=
-    if [[ "\$1" = "qubes.tests."* ]]; then
-        sudo systemctl stop qubesd
-        cmd_prefix="sudo -E"
-    fi
-    \$cmd_prefix script -e -c "nose2 -v --plugin nose2.plugins.loader.loadtests --plugin nose2.plugins.junitxml -X \$1" tests-\$1.log
-    retval=\$?
-    sudo systemctl start qubesd
-    iconv -f utf8 -t ascii//translit nose2-junit.xml > nose2-junit-tmp.xml
-    python3 convert_junit.py nose2-junit-tmp.xml nose2-junit-\$1.xml
-    return \$retval
-}
-ENDFUNC
-    type_string($testfunc);
-    # check for errors earlier
-    assert_script_run('test $? -eq 0');
     assert_script_run("export QUBES_TEST_PERF_FILE=\$PWD/perf_test_results.txt");
     foreach (split / /, get_var('SYSTEM_TESTS')) {
         my ($test, $timeout) = split /:/;
         # skip non-existing tests in this version
         next if (script_run("python3 -c 'import $test'") != 0);
         $timeout //= 3600;
-        my $ret = script_run("testfunc $test", $timeout);
+        my $ret = script_run("./run-tests $test", $timeout);
         if (!defined $ret) {
             die("Tests $_ timed out");
         } elsif ($ret != 0) {

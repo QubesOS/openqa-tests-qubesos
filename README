@@ -38,7 +38,8 @@ Variables used in tests:
  - `USBVM` - USB VM configuration: `none` (assert that already disabled by default), `disable` (disable explicitly), `sys-usb` (default), `sys-net` (combined with Net VM)
  - `KEYBOARD_LAYOUT` - install with non-default keyboard layout; currently only `us-colemak` value is supported
  - `LOCALE` - install with non-default locale; currently only `en_DK.utf8` value is supported
- - `SYSTEM_TESTS` - run system tests from those (space separated) modules, each module can be suffixed with ":TIMEOUT" (in seconds); tests are run using nose2
+ - `SYSTEM_TESTS` - run system tests from those (space separated) modules, each module can be suffixed with ":TIMEOUT" (in seconds); `qubes.tests.*` modules are run using pytest after R4.3 (including devel), the others (and all up to R4.3) using nose2
+ - `SYSTEM_TESTS_RUNNER` - run all `SYSTEM_TESTS` with `pytest` or `nose2` instead of the defaults above; tests converted to pytest run only with pytest
  - `VERBOSE_LIBVIRT` - increase libvirt log level, including libxl logging; slows down the system and may lead to huge logs
  - `REPO_1` - repository name to install updates (dom0 and vm) from - in addition to standard repos
  - `REPO_DEVEL` - enable 'devel' repository

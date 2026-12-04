@@ -18,6 +18,10 @@ dom0-packages:
       - pulseaudio-utils
       - btrfs-progs
       - python3-nose2
+      - python3-pytest
+{% if grains['osrelease'] not in ('4.0', '4.1', '4.2', '4.3') %}
+      - python3-pytest-asyncio
+{% endif %}
       - python3-objgraph
 {% if grains['osrelease'] != '4.2' %}
       - python3-deepmerge

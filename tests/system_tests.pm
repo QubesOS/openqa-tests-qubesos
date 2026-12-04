@@ -56,6 +56,14 @@ sub run {
             assert_script_run("export $_='" . get_var($_) . "'");
         }
     }
+    # TODO: drop the R4.0-R4.3 nose2 case once R4.3 is EOL
+    # (QubesOS/qubes-issues#9898)
+    # qubes.tests converted to pytest run only with pytest; older releases
+    # and other modules (without the Qubes conftest) keep nose2
+    my $qubes_runner = get_var('SYSTEM_TESTS_RUNNER')
+        || (get_var('VERSION', '') =~ /^4\.[0-3]$/ ? 'nose2' : 'pytest');
+    my $other_runner = get_var('SYSTEM_TESTS_RUNNER') || 'nose2';
+    assert_script_run("export QUBES_TESTS_RUNNER=$qubes_runner OTHER_TESTS_RUNNER=$other_runner");
     # FIXME: install grub + kernel in arch template too
     assert_script_run("export QUBES_TEST_SKIP_KERNEL_INSTALL=1")
         unless (get_var("TEST_TEMPLATES", "") =~ m/archlinux/);
@@ -73,11 +81,18 @@ sub run {
 testfunc() {
     rm -f nose2-junit.xml
     cmd_prefix=
+    test_runner=\$OTHER_TESTS_RUNNER
     if [[ "\$1" = "qubes.tests."* ]]; then
+        test_runner=\$QUBES_TESTS_RUNNER
         sudo systemctl stop qubesd
         cmd_prefix="sudo -E"
     fi
-    \$cmd_prefix script -e -c "nose2 -v --plugin nose2.plugins.loader.loadtests --plugin nose2.plugins.junitxml -X \$1" tests-\$1.log
+    if [[ "\$test_runner" = pytest ]]; then
+        runner="env PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -v -s -p no:cacheprovider --continue-on-collection-errors --tb=short -o junit_family=xunit1 -o junit_logging=log -o junit_log_passing_tests=False --junitxml=nose2-junit.xml --pyargs \$1"
+    else
+        runner="nose2 -v --plugin nose2.plugins.loader.loadtests --plugin nose2.plugins.junitxml -X \$1"
+    fi
+    \$cmd_prefix script -e -c "\$runner" tests-\$1.log
     retval=\$?
     sudo systemctl start qubesd
     iconv -f utf8 -t ascii//translit nose2-junit.xml > nose2-junit-tmp.xml

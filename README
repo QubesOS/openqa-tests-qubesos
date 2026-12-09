@@ -63,6 +63,7 @@ Variables used in tests:
  - `RELEASE_UPGRADE_REPO` - relevant for release-upgrade flavor, download scripts from specific URL, like: `https://raw.githubusercontent.com/marmarek/qubes-dist-upgrade/<branch-name>`
  - `WHONIXCHECK` - run whonixcheck / systemcheck on all Whonix-related VMs (including templates)
  - `WHONIX_INTERACTIVE` - run interactive tests on Whonix-related VMs (mostly anon-whonix)
+ - `ARCHLINUX_REPO` - enable Arch Linux upstream pre-release repositories in Arch templates during update: `testing` (core-testing, extra-testing) or `staging` (core-staging, extra-staging and the testing ones); useful to detect when Qubes packages need a rebuild before a transition reaches Arch stable repositories
  - `KERNEL_VERSION` - which kernel flavor should be used - currently supported value is 'latest', which will switch to kernel-latest and kernel-latest-qubes-vm during update
  - `PIPEWIRE` - when set to `1`, VMs are set to use pipewire instead of
    pulseaudio, including switching native pulseaudio to pipewire-pulse.

@@ -16,6 +16,33 @@ UPDATE_REPO_DEVEL = "@REPO_DEVEL@"
 ENABLE_TESTING = True
 QUBES_VER = "@QUBES_VER@"
 WHONIX_REPO = "@WHONIX_REPO@"
+# Arch Linux upstream repositories to enable in addition to the stable ones:
+# empty - stable only, "testing" - [*-testing], "staging" - [*-staging] and
+# [*-testing] (staging requires testing to be enabled too)
+ARCHLINUX_REPO = "@ARCHLINUX_REPO@"
+
+
+def enable_archlinux_upstream_repos(level):
+    repos = []
+    if level == "staging":
+        repos += ["core-staging", "extra-staging"]
+    repos += ["core-testing", "extra-testing"]
+    with open("/etc/pacman.conf") as f:
+        lines = f.readlines()
+    present = {line.strip() for line in lines}
+    new_repos = "".join(
+        f"[{repo}]\nInclude = /etc/pacman.d/mirrorlist\n\n"
+        for repo in repos if f"[{repo}]" not in present)
+    if not new_repos:
+        return
+    # those repositories need to be listed before the stable ones to take
+    # precedence, and staging needs to be listed before testing
+    anchors = ("[core-testing]", "[extra-testing]", "[core]")
+    idx = next(i for i, line in enumerate(lines) if line.strip() in anchors)
+    lines.insert(idx, new_repos)
+    with open("/etc/pacman.conf", "w") as f:
+        f.writelines(lines)
+
 
 def atestrepo(os_data, log, **kwargs):
     if os.path.exists("/usr/share/whonix/marker"):
@@ -81,6 +108,8 @@ def atestrepo(os_data, log, **kwargs):
             if ENABLE_TESTING:
                 f.write(f"[qubes-r{QUBES_VER}-current-testing]\n")
                 f.write(f"Server = https://archlinux.qubes-os.org/r{QUBES_VER}/current-testing/vm/archlinux/pkgs\n")
+        if ARCHLINUX_REPO in ("testing", "staging"):
+            enable_archlinux_upstream_repos(ARCHLINUX_REPO)
         if UPDATE_REPO_DEVEL == "1":
             subprocess.check_call(["pacman", "--noconfirm", "-Sy", "qubes-repo-devel"])
     if Path('/usr/share/whonix/marker').exists():

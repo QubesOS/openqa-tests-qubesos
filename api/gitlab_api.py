@@ -34,7 +34,7 @@ ci_still_running = object()
 # defaults
 config_defaults = {
     'owner_allowlist': 'QubesOS',
-    'repo_allowlist': 'qubes-continuous-integration qubes-installer-qubes-os qubes-linux-kernel qubes-vmm-xen qubes-vmm-xen-stubdom-linux qubes-gui-agent-linux qubes-grub2 qubes-app-linux-usb-proxy qubes-core-admin qubes-core-admin-linux qubes-core-libvirt',
+    'repo_allowlist': 'qubes-continuous-integration qubes-installer-qubes-os qubes-linux-kernel qubes-vmm-xen qubes-vmm-xen-stubdom-linux qubes-gui-agent-linux qubes-grub2 qubes-app-linux-usb-proxy qubes-core-admin qubes-core-admin-linux qubes-core-libvirt qubes-core-qrexec',
     'repo_blocklist': None,
     'job_allowlist': '*',
     'user_allowlist': None,

@@ -1,0 +1,24 @@
+{
+  "area": [
+    {
+      "type": "match",
+      "width": 101,
+      "xpos": 366,
+      "ypos": 412,
+      "height": 52
+    },
+    {
+      "width": 116,
+      "type": "match",
+      "height": 39,
+      "ypos": 493,
+      "xpos": 531
+    }
+  ],
+  "properties": [],
+  "tags": [
+    "ENV-MACHINE-hw7",
+    "ENV-VERSION-4.3",
+    "qui-devices-dev-opened"
+  ]
+}

@@ -41,7 +41,7 @@ sub run {
         send_key('right');
     } else {
         # open a device
-        send_key('down');
+        send_key('up');
     }
     assert_screen('qui-devices-dev-opened', timeout => 20);
 

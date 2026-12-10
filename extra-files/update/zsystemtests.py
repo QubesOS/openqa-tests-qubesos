@@ -26,6 +26,8 @@ def get_packages(dist, version):
         "fio",
         "PackageKit" if dist == "RedHat" else "packagekit",
         "xclip",
+        "thunderbird",
+        "evolution",
     ]
     if dist == "RedHat":
         packages += [

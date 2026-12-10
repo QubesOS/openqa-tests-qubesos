@@ -24,6 +24,8 @@ sub run {
     my ($self) = @_;
     my $state = 'qvm.sys-gui';
     my $vm = 'sys-gui';
+    # for ansible
+    my $guivm_type = 'gui';
 
     $self->select_gui_console;
     assert_screen "desktop";
@@ -35,19 +37,29 @@ sub run {
     if (check_var('GUIVM_VNC', '1')) {
         $state = 'qvm.sys-gui-vnc';
         $vm = 'sys-gui-vnc';
+        $guivm_type = 'vnc';
     } elsif (check_var('GUIVM_GPU', '1')) {
         $state = 'qvm.sys-gui-gpu';
         $vm = 'sys-gui-gpu';
+        $guivm_type = 'gpu';
     }
 
-    assert_script_run("qubesctl top.enable $state");
-    assert_script_run("qubesctl top.enable $state pillar=True");
+    if (check_var('GUIVM_ANSIBLE', '1')) {
+        # TEMP XXX
+        assert_script_run("qubes-dom0-update -y qubes-ansible qubes-ansible-setup", timeout => 600);
+        assert_script_run("qvm-run -pu root fedora-44-xfce dnf install -y qubes-ansible-vm && qvm-shutdown --wait fedora-44-xfce", timeout => 600);
+        assert_script_run("(set -o pipefail; ansible-playbook qubesos.setup.guivm -e guivm_name=$vm -e guivm_type=$guivm_type | tee ansible-sys-gui.log)", timeout => 9000);
+        upload_logs("ansible-sys-gui.log");
+    } else {
+        assert_script_run("qubesctl top.enable $state");
+        assert_script_run("qubesctl top.enable $state pillar=True");
 
-    assert_script_run('(set -o pipefail; qubesctl --all --show-output state.highstate 2>&1 | tee qubesctl-sys-gui.log)', timeout => 9000);
-    upload_logs("qubesctl-sys-gui.log");
+        assert_script_run('(set -o pipefail; qubesctl --all --show-output state.highstate 2>&1 | tee qubesctl-sys-gui.log)', timeout => 9000);
+        upload_logs("qubesctl-sys-gui.log");
 
-    # disable all states
-    script_run('rm -f /srv/salt/_tops/base/*');
+        # disable all states
+        script_run('rm -f /srv/salt/_tops/base/*');
+    }
 
     # disable autostart until all tests modules can deal with it
     assert_script_run("qvm-prefs $vm autostart false");
@@ -79,6 +91,7 @@ sub post_fail_hook {
 
     $self->SUPER::post_fail_hook();
     upload_logs('/tmp/qubesctl-sys-gui.log', failok => 1);
+    upload_logs('/tmp/ansible-sys-gui.log', failok => 1);
 };
 
 1;

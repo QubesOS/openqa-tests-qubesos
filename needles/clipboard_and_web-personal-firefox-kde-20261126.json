@@ -1,0 +1,31 @@
+{
+  "area": [
+    {
+      "type": "match",
+      "width": 74,
+      "height": 16,
+      "xpos": 355,
+      "ypos": 8
+    },
+    {
+      "type": "match",
+      "width": 109,
+      "height": 18,
+      "xpos": 569,
+      "ypos": 7
+    },
+    {
+      "type": "match",
+      "ypos": 84,
+      "xpos": 269,
+      "width": 174,
+      "height": 21
+    }
+  ],
+  "properties": [],
+  "tags": [
+    "ENV-DESKTOP-kde",
+    "ENV-VERSION-4.3",
+    "personal-firefox"
+  ]
+}

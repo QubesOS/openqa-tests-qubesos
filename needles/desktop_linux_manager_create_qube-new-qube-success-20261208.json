@@ -1,0 +1,27 @@
+{
+  "area": [
+    {
+      "height": 27,
+      "xpos": 641,
+      "width": 59,
+      "type": "match",
+      "ypos": 446,
+      "click_point": {
+        "xpos": 29.5,
+        "ypos": 13.5
+      }
+    },
+    {
+      "ypos": 388,
+      "height": 29,
+      "xpos": 538,
+      "width": 133,
+      "type": "match"
+    }
+  ],
+  "properties": [],
+  "tags": [
+    "ENV-VERSION-4.4",
+    "new-qube-success"
+  ]
+}

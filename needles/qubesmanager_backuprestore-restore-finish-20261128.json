@@ -1,0 +1,23 @@
+{
+  "area": [
+    {
+      "ypos": 202,
+      "height": 36,
+      "width": 158,
+      "xpos": 148,
+      "type": "match"
+    },
+    {
+      "ypos": 544,
+      "xpos": 706,
+      "width": 72,
+      "height": 22,
+      "type": "match"
+    }
+  ],
+  "properties": [],
+  "tags": [
+    "ENV-VERSION-4.4",
+    "restore-finish"
+  ]
+}

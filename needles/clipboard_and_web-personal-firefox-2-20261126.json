@@ -1,0 +1,30 @@
+{
+  "area": [
+    {
+      "xpos": 376,
+      "width": 74,
+      "height": 16,
+      "ypos": 44,
+      "type": "match"
+    },
+    {
+      "type": "match",
+      "height": 18,
+      "width": 109,
+      "xpos": 583,
+      "ypos": 43
+    },
+    {
+      "type": "match",
+      "ypos": 119,
+      "width": 174,
+      "height": 21,
+      "xpos": 312
+    }
+  ],
+  "properties": [],
+  "tags": [
+    "ENV-VERSION-4.3",
+    "personal-firefox"
+  ]
+}

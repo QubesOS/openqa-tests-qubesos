@@ -1,0 +1,32 @@
+{
+  "area": [
+    {
+      "width": 74,
+      "height": 16,
+      "xpos": 569,
+      "ypos": 3,
+      "type": "match"
+    },
+    {
+      "height": 18,
+      "width": 109,
+      "xpos": 719,
+      "ypos": 3,
+      "type": "match"
+    },
+    {
+      "ypos": 74,
+      "width": 118,
+      "height": 21,
+      "xpos": 680,
+      "type": "match"
+    }
+  ],
+  "properties": [],
+  "tags": [
+    "ENV-DESKTOP-i3",
+    "ENV-VERSION-4.3",
+    "ENV-fedora-44",
+    "personal-firefox"
+  ]
+}

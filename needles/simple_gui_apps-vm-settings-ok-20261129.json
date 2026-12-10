@@ -1,0 +1,18 @@
+{
+  "area": [
+    {
+      "type": "match",
+      "xpos": 2241,
+      "width": 72,
+      "height": 20,
+      "ypos": 1354
+    }
+  ],
+  "properties": [],
+  "tags": [
+    "ENV-MACHINE-hw17",
+    "ENV-VERSION-4.4",
+    "qubesmanager-ok",
+    "vm-settings-ok"
+  ]
+}

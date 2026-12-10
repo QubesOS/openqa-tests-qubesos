@@ -37,6 +37,8 @@ sub run {
             x11_start_program('xterm');
         }
     }
+    # click the xterm window, to give it focus
+    assert_and_click('xterm');
     assert_script_run("qubesd-query -e --fail -c /var/run/qubesd.internal.sock dom0 internal.SuspendPre dom0 && sleep 30 && qubesd-query -e --fail -c /var/run/qubesd.internal.sock dom0 internal.SuspendPost dom0", timeout => 90);
     assert_script_run("qvm-run -p windows-test 'cd'");
 };

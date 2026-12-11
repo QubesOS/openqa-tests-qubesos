@@ -19,6 +19,7 @@
 # with this program; if not, see <http://www.gnu.org/licenses/>.
 
 from xml.etree import ElementTree
+import re
 import sys
 from collections import OrderedDict
 
@@ -27,8 +28,35 @@ def add_timestamp_to_content(testcase, element):
     element.text = "# timestamp {}\n{}".format(
             timestamp, element.text)
 
+def properties_to_attributes(testcase):
+    # pytest (qubes-core-admin's qubes/tests/conftest.py) writes the start
+    # time, and the class and test names that nose2 used, as testcase
+    # properties: make them attributes, as nose2 wrote them
+    properties = testcase.find('properties')
+    if properties is None:
+        return
+    for prop in properties.findall('property'):
+        if prop.get('name') in ('timestamp', 'classname', 'name'):
+            testcase.set(prop.get('name'), prop.get('value'))
+    testcase.remove(properties)
+
+# a terminal color code; pytest writes its escape character as the text "#x1B"
+# in the JUnit XML
+COLOR_CODE = re.compile(r'(?:\x1b|#x1B)\[[0-9;]*m')
+
+def strip_colors(testcase):
+    # pytest colors the level names of the captured logs when the output goes
+    # to a terminal, and openQA shows the logs as plain text
+    for element in testcase.iter():
+        if element.text:
+            element.text = COLOR_CODE.sub('', element.text)
+        for name, value in list(element.attrib.items()):
+            element.set(name, COLOR_CODE.sub('', value))
+
 def extract_testcases(testsuite, testcases):
     for testcase in testsuite.findall('testcase'):
+        properties_to_attributes(testcase)
+        strip_colors(testcase)
         classname = testcase.get('classname')
         if classname not in testcases:
             testcases[classname] = []

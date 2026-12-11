@@ -153,6 +153,7 @@ sub run {
     assert_script_run("sed -i 's%\@REPO_DEVEL\@%" . get_var('REPO_DEVEL', '') . "%' /root/extra-files/update/atestrepo.py");
     assert_script_run("sed -i 's%\@QUBES_VER\@%" . get_var('VERSION') . "%' /root/extra-files/update/atestrepo.py");
     assert_script_run("sed -i 's%\@WHONIX_REPO\@%" . get_var('WHONIX_REPO', 'testers') . "%' /root/extra-files/update/atestrepo.py");
+    assert_script_run("sed -i 's%\@ARCHLINUX_REPO\@%" . get_var('ARCHLINUX_REPO', '') . "%' /root/extra-files/update/atestrepo.py");
     assert_script_run("cp /root/extra-files/update/atestrepo.py /usr/lib/python3.*/site-packages/vmupdate/agent/source/plugins/");
     if (get_var("SALT_SYSTEM_TESTS")) {
         assert_script_run("cp /root/extra-files/update/zsystemtests.py /usr/lib/python3.*/site-packages/vmupdate/agent/source/plugins/");

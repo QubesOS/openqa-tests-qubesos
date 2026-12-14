@@ -19,6 +19,8 @@ import tempfile
 import string
 import hmac
 import hashlib
+import stat
+import zipfile
 from datetime import datetime, timezone
 from flask import Flask, request, Response
 
@@ -296,6 +298,49 @@ def get_job_from_pr(pr_details, job_name="publish:repo"):
         return False
     return None
 
+def unpack_repo_artifact(job_url, buildid):
+    """Download repo artifact of a job and publish it as *buildid*
+
+    The artifact may come from a PR, so its content is not trusted.
+    """
+    with tempfile.TemporaryFile() as f:
+        with requests.get(job_url + '/artifacts/download', stream=True) as r:
+            r.raise_for_status()
+            for chunk in r.iter_content(chunk_size=8192):
+                f.write(chunk)
+        # unpack next to the final location, to rename it into place
+        with zipfile.ZipFile(f) as archive, \
+                tempfile.TemporaryDirectory(dir=TARGET_REPO_DIR) as tmp_dir:
+            symlinks = []
+            for info in archive.infolist():
+                if stat.S_ISLNK(info.external_attr >> 16):
+                    symlinks.append(info)
+                else:
+                    archive.extract(info, tmp_dir)
+            for info in symlinks:
+                untrusted_name = info.filename
+                # no symlink target is longer than PATH_MAX
+                with archive.open(info) as member:
+                    untrusted_target = member.read(4096).decode()
+                link = os.path.join(tmp_dir, untrusted_name)
+                target = os.path.join(os.path.dirname(link), untrusted_target)
+                # repo-add (Arch) links its database to a file in the same
+                # directory. No other symlink is expected. The first three
+                # checks keep link and target inside tmp_dir.
+                if (not untrusted_name.startswith('repo/')
+                        or os.path.normpath(untrusted_name) != untrusted_name
+                        or '/' in untrusted_target
+                        or not os.path.isfile(target)
+                        or os.path.islink(target)):
+                    raise ValueError(
+                        'unexpected symlink in repo artifact: '
+                        f'{untrusted_name!r} -> {untrusted_target!r}')
+                os.symlink(untrusted_target, link)
+            # get rid of 'repo' dir nesting; with the trailing slash,
+            # rename() refuses anything but a directory
+            os.rename(os.path.join(tmp_dir, 'repo/'),
+                      os.path.join(TARGET_REPO_DIR, buildid))
+
 @app.route('/api/run_test', methods=['POST'])
 def run_test():
 
@@ -334,19 +379,7 @@ def run_test():
 
     # cannot serve repo directly from gitlab, because it refuses connections via Tor :/
     repo_url = req_values['REPO_JOB'] + '/artifacts/raw/repo'
-    with requests.get(req_values['REPO_JOB'] + '/artifacts/download', stream=True) as r:
-        r.raise_for_status()
-        with tempfile.NamedTemporaryFile() as f:
-            for chunk in r.iter_content(chunk_size=8192):
-                f.write(chunk)
-            f.flush()
-            repo_dir = TARGET_REPO_DIR + '/' + buildid
-            os.mkdir(repo_dir)
-            subprocess.check_output(
-                ['unzip', '-q', f.name, '-d', repo_dir])
-            # get rid of 'repo' dir nesting
-            for subdir in os.listdir(repo_dir + '/repo'):
-                os.rename(repo_dir + '/repo/' + subdir, repo_dir + '/' + subdir)
+    unpack_repo_artifact(req_values['REPO_JOB'], buildid)
 
     values = {}
     values['DISTRI'] = 'qubesos'
@@ -561,19 +594,7 @@ def run_test_pr(comment_details):
     buildid = time.strftime('%Y%m%d%H%M-') + version
     # cannot serve repo directly from gitlab, because it refuses connections via Tor :/
     repo_url = repo_job + '/artifacts/raw/repo'
-    with requests.get(repo_job + '/artifacts/download', stream=True) as r:
-        r.raise_for_status()
-        with tempfile.NamedTemporaryFile() as f:
-            for chunk in r.iter_content(chunk_size=8192):
-                f.write(chunk)
-            f.flush()
-            repo_dir = TARGET_REPO_DIR + '/' + buildid
-            os.mkdir(repo_dir)
-            subprocess.check_output(
-                ['unzip', '-q', f.name, '-d', repo_dir])
-            # get rid of 'repo' dir nesting
-            for subdir in os.listdir(repo_dir + '/repo'):
-                os.rename(repo_dir + '/repo/' + subdir, repo_dir + '/' + subdir)
+    unpack_repo_artifact(repo_job, buildid)
 
     values = {}
     values['DISTRI'] = 'qubesos'

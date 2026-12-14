@@ -105,12 +105,14 @@ def atestrepo(os_data, log, **kwargs):
                     subprocess.run(["pacman-key", "--populate"], check=True)
                 else:
                     subprocess.run(["pacman-key", "--populate", "qubes-test"], check=True)
-            if ENABLE_TESTING:
+            # qubes-repo-devel provides both [qubes-devel-current-testing]
+            # and its signing key for templates based on a stable release.
+            if ENABLE_TESTING and QUBES_VER != "devel":
                 f.write(f"[qubes-r{QUBES_VER}-current-testing]\n")
                 f.write(f"Server = https://archlinux.qubes-os.org/r{QUBES_VER}/current-testing/vm/archlinux/pkgs\n")
         if ARCHLINUX_REPO in ("testing", "staging"):
             enable_archlinux_upstream_repos(ARCHLINUX_REPO)
-        if UPDATE_REPO_DEVEL == "1":
+        if UPDATE_REPO_DEVEL == "1" or (ENABLE_TESTING and QUBES_VER == "devel"):
             subprocess.check_call(["pacman", "--noconfirm", "-Sy", "qubes-repo-devel"])
     if Path('/usr/share/whonix/marker').exists():
         subprocess.check_call([

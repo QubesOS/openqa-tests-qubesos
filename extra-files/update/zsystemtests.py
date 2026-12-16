@@ -75,7 +75,7 @@ def zsystemtests(os_data, log, **kwargs):
                               stdin=subprocess.DEVNULL,
                               env=environ)
     elif os_data["os_family"] == "ArchLinux":
-        subprocess.check_call(["pacman", "--noconfirm", "-Sy"] + pkgs,
+        subprocess.check_call(["pacman", "--noconfirm", "-Syu"] + pkgs,
                               stdin=subprocess.DEVNULL,
                               env=environ)
     elif os_data["os_family"] == "Guix":

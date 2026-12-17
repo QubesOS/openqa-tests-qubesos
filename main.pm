@@ -67,6 +67,9 @@ if (get_var('ISO')) {
     }
 } elsif (get_var('TEST_AEM')) {
     autotest::loadtest "tests/aem.pm";
+} elsif (get_var('CHECK_PACKAGES_VERSIONS')) {
+    autotest::loadtest "tests/fetch_packages_list.pm";
+    autotest::loadtest "tests/check_packages_versions.pm";
 } else {
     autotest::loadtest "tests/startup.pm";
     if (get_var('DO_UPDATE')) {

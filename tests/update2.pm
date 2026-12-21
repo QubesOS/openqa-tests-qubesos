@@ -140,6 +140,11 @@ sub run {
                 push @templates_to_update, $_;
             }
         }
+        # include also template of sys-net, to enable scatter-gather workaround
+        # (see extra-files/update/zsystemtests.py)
+        # FIXME: handle disposable sys-net too
+        my $sys_net_template = script_output("qvm-prefs sys-net template");
+        push @templates_to_update, $sys_net_template;
         $targets = '--targets=' . join(",", uniq(@templates_to_update));
     }
 

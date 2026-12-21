@@ -9,6 +9,7 @@ dom0-packages:
       - grub2-xen
       - grub2-xen-pvh
       - qubes-usb-proxy-dom0
+      - qubes-split-ssh-dom0
       - syslinux
       - genisoimage
       - grub2-pc-modules

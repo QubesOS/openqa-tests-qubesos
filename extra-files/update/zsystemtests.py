@@ -19,6 +19,7 @@ def get_packages(dist, version):
         "alsa-utils",
         "qubes-input-proxy-sender" if dist != "ArchLinux" else "qubes-input-proxy",
         "qubes-usb-proxy",
+        "qubes-split-ssh",
         "usbutils",
         "qubes-core-admin-client",
         "qubes-audio-daemon",

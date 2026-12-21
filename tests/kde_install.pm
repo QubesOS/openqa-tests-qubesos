@@ -40,6 +40,9 @@ sub run {
 
     assert_script_run("(set -o pipefail; sudo qubes-dom0-update -y kde-settings-qubes 2>&1 | tee /tmp/kde-install.log)", timeout => 1800);
     $self->maybe_unlock_screen;
+    if (check_var("KDE_WAYLAND", "1")) {
+        assert_script_run("(set -o pipefail; sudo qubes-dom0-update -y qubes-desktop-linux-common-wayland 2>&1 | tee -a /tmp/kde-install.log)", timeout => 1800);
+    }
     upload_logs('/tmp/kde-install.log', failok => 1);
 
 #    type_string("exit\n");

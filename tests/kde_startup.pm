@@ -31,6 +31,14 @@ sub run {
     assert_and_click("panel-user-menu-confirm");
 
     assert_screen("login-prompt-user-selected");
+
+    if (check_var("KDE_WAYLAND", "1")) {
+        # restart lightdm to reload wayland sessions
+        select_root_console();
+        assert_script_run("systemctl restart lightdm");
+        $self->select_gui_console();
+    }
+
     assert_and_click("login-prompt-session-type-menu");
     if (check_var("KDE_WAYLAND", "1")) {
         assert_and_click("login-prompt-session-type-kde-wayland");

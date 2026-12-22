@@ -17,7 +17,7 @@ if [[ "$1" = "qubes.tests."* ]]; then
     fi
 fi
 if [[ "$test_runner" = pytest ]]; then
-    runner="env PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -v -s -p no:cacheprovider --continue-on-collection-errors --tb=short -o junit_family=xunit1 -o junit_logging=log -o junit_log_passing_tests=False --junitxml=nose2-junit.xml --pyargs $*"
+    runner="env PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -v -s -p no:cacheprovider --continue-on-collection-errors --tb=short -o junit_family=xunit1 -o junit_logging=log -o junit_log_passing_tests=False -o 'log_format=%(asctime)s.%(msecs)03d %(levelname)-8s %(name)s:%(filename)s:%(lineno)d %(message)s' -o 'log_date_format=%Y-%m-%d %H:%M:%S' --junitxml=nose2-junit.xml --pyargs $*"
 else
     runner="nose2 -v --plugin nose2.plugins.loader.loadtests --plugin nose2.plugins.junitxml -X $*"
 fi

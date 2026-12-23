@@ -1,0 +1,17 @@
+{
+  "area": [
+    {
+      "xpos": 641,
+      "height": 20,
+      "ypos": 329,
+      "type": "match",
+      "width": 115
+    }
+  ],
+  "properties": [],
+  "tags": [
+    "ENV-VERSION-4.3",
+    "ENV-archlinux",
+    "files-open-in-dispvm"
+  ]
+}

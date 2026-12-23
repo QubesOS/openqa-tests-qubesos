@@ -1,0 +1,18 @@
+{
+  "area": [
+    {
+      "ypos": 654,
+      "height": 23,
+      "xpos": 69,
+      "width": 176,
+      "type": "match"
+    }
+  ],
+  "properties": [],
+  "tags": [
+    "ENV-MACHINE-hw13",
+    "ENV-VERSION-4.4",
+    "ENV-WIN10",
+    "windows-Edge-complete-setup-confirm"
+  ]
+}

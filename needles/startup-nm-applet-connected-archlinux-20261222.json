@@ -1,0 +1,17 @@
+{
+  "area": [
+    {
+      "ypos": 3,
+      "height": 26,
+      "xpos": 874,
+      "width": 24,
+      "type": "match"
+    }
+  ],
+  "properties": [],
+  "tags": [
+    "ENV-VERSION-4.4",
+    "ENV-archlinux",
+    "nm-applet-connected"
+  ]
+}

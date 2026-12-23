@@ -1,0 +1,17 @@
+{
+  "area": [
+    {
+      "xpos": 43,
+      "height": 18,
+      "ypos": 4,
+      "type": "match",
+      "width": 77
+    }
+  ],
+  "properties": [],
+  "tags": [
+    "ENV-DESKTOP-i3",
+    "ENV-VERSION-4.3",
+    "work-xterm"
+  ]
+}

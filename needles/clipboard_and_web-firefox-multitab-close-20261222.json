@@ -1,0 +1,17 @@
+{
+  "area": [
+    {
+      "xpos": 635,
+      "height": 24,
+      "ypos": 232,
+      "type": "match",
+      "width": 92
+    }
+  ],
+  "properties": [],
+  "tags": [
+    "ENV-VERSION-4.4",
+    "ENV-archlinux",
+    "firefox-multitab-close"
+  ]
+}

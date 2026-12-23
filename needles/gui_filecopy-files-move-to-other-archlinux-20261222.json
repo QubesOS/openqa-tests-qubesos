@@ -1,0 +1,17 @@
+{
+  "area": [
+    {
+      "width": 100,
+      "type": "match",
+      "height": 20,
+      "ypos": 411,
+      "xpos": 262
+    }
+  ],
+  "properties": [],
+  "tags": [
+    "ENV-VERSION-4.3",
+    "ENV-archlinux",
+    "files-move-to-other"
+  ]
+}

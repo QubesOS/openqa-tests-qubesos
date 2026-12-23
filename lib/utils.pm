@@ -22,7 +22,7 @@ use base 'Exporter';
 use Exporter;
 use testapi qw(check_screen wait_still_screen assert_screen send_key mouse_set get_var);
 
-our @EXPORT = qw(us_colemak colemak_us assert_screen_with_keypress move_to_lastmatch maximize_window);
+our @EXPORT = qw(us_colemak colemak_us assert_screen_with_keypress move_to_lastmatch maximize_window lastmatch_click_point);
 
 =head2 us_colemak
 
@@ -91,7 +91,7 @@ sub _calculate_clickpoint {
     return $x, $y;
 }
 
-sub move_to_lastmatch {
+sub lastmatch_click_point {
     return unless $testapi::last_matched_needle;
 
     # determine click coordinates from the last area which has those explicitly specified
@@ -104,7 +104,13 @@ sub move_to_lastmatch {
     }
 
     # Calculate the absolute click point.
-    my ($x, $y) = _calculate_clickpoint($testapi::last_matched_needle, $relevant_area, $relative_click_point);
+    return _calculate_clickpoint($testapi::last_matched_needle, $relevant_area, $relative_click_point);
+}
+
+sub move_to_lastmatch {
+    my @lastmatch = lastmatch_click_point;
+    return unless @lastmatch;
+    my ($x, $y) = @lastmatch;
     bmwqemu::diag("clicking at $x/$y");
     mouse_set($x, $y);
 }

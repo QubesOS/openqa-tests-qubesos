@@ -79,6 +79,7 @@ Variables used in tests:
  - `WHONIX_UPDATEVM` - when set to `1`, select to fetch updates via Whonix
  - `MAJOR_XEN_UPDATE` - when set to `1`, handle major Xen update - restart dom0 before updating templates
  - `GUIVM_ANSIBLE` - configure GUIVM using ansible instead of salt
+ - `CHECK_PACKAGES_VERSIONS` - instead of the usual tests, compare the versions of components listed in `utils/github_package_mapping.json` in the parent job's `sut_packages.txt` (rpm and dpkg lines, parent set with `START_AFTER_TEST`); fail if dom0 and the templates have different versions, or if the parent reports a failed or empty package list
 
 SecureDrop variables used in tests:
  - `SECUREDROP_INSTALL` - when set to `1`, SecureDrop Workstation is installed

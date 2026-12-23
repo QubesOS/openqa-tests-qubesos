@@ -29,6 +29,7 @@ def get_packages(dist, version):
         "xclip",
         "thunderbird",
         "evolution",
+        "glx-utils" if dist == "RedHat" else "mesa-utils",
     ]
     if dist == "RedHat":
         packages += [

@@ -201,8 +201,8 @@ sub run {
     # increased timeout, because it may wait for the network setting to finalize
     assert_and_click("windows-Explorer-Documents", timeout => 60);
     assert_and_click("windows-Explorer-empty", button => 'right', mousehide => -1);
-    assert_and_click("windows-Explorer-new", mousehide => 1);
-    assert_and_click("windows-Explorer-new-text-file");
+    assert_and_click("windows-Explorer-new", mousehide => -1);
+    assert_and_click("windows-Explorer-new-text-file", mousehide => 1);
     if (check_screen("windows-Explorer-new-name-edit", timeout => 20)) {
         send_key("ret");
     }
